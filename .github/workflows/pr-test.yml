@@ -1,0 +1,58 @@
+name: PR Reference Test
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  show-pr-info:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Display PR References
+        run: |
+          echo "=========================================="
+          echo "PR Information"
+          echo "=========================================="
+          echo "PR Number: ${{ github.event.pull_request.number }}"
+          echo "PR Title: ${{ github.event.pull_request.title }}"
+          echo ""
+          echo "HEAD (your branch):"
+          echo "  Branch name: ${{ github.event.pull_request.head.ref }}"
+          echo "  Commit SHA: ${{ github.event.pull_request.head.sha }}"
+          echo "  Repository: ${{ github.event.pull_request.head.repo.full_name }}"
+          echo ""
+          echo "BASE (target branch):"
+          echo "  Branch name: ${{ github.event.pull_request.base.ref }}"
+          echo "  Commit SHA: ${{ github.event.pull_request.base.sha }}"
+          echo "  Repository: ${{ github.event.pull_request.base.repo.full_name }}"
+          echo "=========================================="
+      
+      - name: Checkout using head.sha
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      
+      - name: Show current commit (using head.sha)
+        run: |
+          echo "Checked out using head.sha"
+          echo "Current commit: $(git rev-parse HEAD)"
+          echo "Current branch: $(git rev-parse --abbrev-ref HEAD)"
+          echo ""
+      
+      - name: Checkout using head.ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      
+      - name: Show current commit (using head.ref)
+        run: |
+          echo "Checked out using head.ref"
+          echo "Current commit: $(git rev-parse HEAD)"
+          echo "Current branch: $(git rev-parse --abbrev-ref HEAD)"
+          echo ""
+      
+      - name: Create a test file with PR info
+        run: |
+          echo "This PR was from branch: ${{ github.event.pull_request.head.ref }}" > pr-info.txt
+          echo "Commit SHA: ${{ github.event.pull_request.head.sha }}" >> pr-info.txt
+          cat pr-info.txt
